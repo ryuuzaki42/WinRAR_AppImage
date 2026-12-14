@@ -1,5 +1,6 @@
 7zxa.dll             7z decompression library
 Default32.SFX        32 bit GUI RAR SFX module
+DefaultArm64.SFX     ARM64 GUI RAR SFX module
 Default.SFX          64 bit GUI RAR SFX module
 Descript.ion         File descriptions
 License.txt          License for use and distribution
@@ -24,9 +25,11 @@ Uninstall.lst        Uninstall list file
 UnRAR.exe            Freeware tool to extract from RAR archives
 WhatsNew.txt         What is new in this version
 WinCon32.SFX         32 bit console RAR SFX module
+WinConArm64.SFX      ARM64 console RAR SFX module
 WinCon.SFX           64 bit console RAR SFX module
 WinRAR.exe           WinRAR
 WinRAR.chm           WinRAR help file
 Zip32.SFX            32 bit GUI ZIP SFX module
+ZipArm64.SFX         ARM64 GUI ZIP SFX module
 Zip.SFX              64 bit GUI ZIP SFX module
 ZipNew.dat           New ZIP archive template.
