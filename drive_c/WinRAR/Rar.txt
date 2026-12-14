@@ -1,6 +1,6 @@
                              User's Manual
                              ~~~~~~~~~~~~~
-                        RAR 7.23 console version
+                        RAR 7.30 console version
                         ~~~~~~~~~~~~~~~~~~~~~~~~
 
                        =-=-=-=-=-=-=-=-=-=-=-=-=-=-
@@ -343,29 +343,20 @@
             rar k final.rar
 
 
-    l[t[a],b]
-            List archive contents [technical [all], bare].
+    l[a,b,t]
+            List archive contents [all, bare, technical].
     
-            'l' command lists archived file attributes, size, date,
-            time and name, one file per line. If file is encrypted,
-            line starts from '*' character.
+            'l' command lists archived file attributes, size, date, time
+            and name, one file per line. If file is encrypted, line starts
+            from '*' character. Use 'la' to also include service blocks.
 
-            'lt' displays the detailed file information in multiline mode.
-            This information includes file checksum value, host OS,
-            compression options and other parameters.
-
-            'lta' provide the detailed information not only for files,
-            but also for service headers like NTFS streams
-            or file security data.
-
-            'lb' lists bare file names with path, one per line,
-            without any additional information.
+            While 'l' and 'la' produce less detailed list than corresponding
+            'v' and 'va' commands, 'lb', 'lba', 'lt', 'lta' are fully
+            equivalent to 'vb', 'vba', 'vt', 'vta' commands.
+            See v[a,b,t] command description for details.
 
             You can use -v switch to list contents of all volumes
             in volume set: rar l -v vol.part1.rar
-
-            Commands 'lt', 'lta' and 'lb' are equal to 'vt', 'vta'
-            and 'vb' correspondingly.
 
 
     m[f]    Move to archive [files only]. Moving files and directories
@@ -597,31 +588,35 @@
             and updates archived files that are older than files to add.
 
 
-    v[t[a],b]
-            Verbosely list archive contents [technical [all], bare].
+    v[a,b,t]
+            Verbosely list archive contents [all, bare, technical].
     
             'v' command lists archived file attributes, size, packed size,
             compression ratio, date, time, checksum and name, one file
             per line. If file is encrypted, line starts from '*' character.
             For BLAKE2sp checksum only two first and one last symbol are
-            displayed.
+            displayed. Use 'va' to also include service blocks.
+            
+            'a' modifier can be used alone or combined with 'b' and 't',
+            producing 'va', 'vba', 'vta' commands. It indicates that 
+            service blocks like NTFS streams or file security data
+            must also be included into listing.
 
-            'vt' displays the detailed file information in multiline mode.
-            This information includes file checksum value, host OS,
-            compression options and other parameters.
+            'vb' lists bare file names with path, one per line, without any
+            additional information. Use 'vba' to also include service blocks.
 
-            'vta' provide the detailed information not only for files,
-            but also for service headers like NTFS streams
-            or file security data.
+            'vt' displays the detailed file information, such as checksum,
+            host OS, compression options and other parameters in multiline
+            mode. Use 'vta' to also include service blocks.
 
-            'vb' lists bare file names with path, one per line,
-            without any additional information.
+            Use -v switch to list contents of all volumes in the volume set:
+            rar v -v vol.part1.rar
 
-            You can use -v switch to list contents of all volumes
-            in volume set: rar v -v vol.part1.rar
+            Example:
 
-            Commands 'vt', 'vta' and 'vb' are equal to 'lt', 'lta'
-            and 'lb' correspondingly.
+            list arc.rar files and service blocks in the single line mode:
+
+            rar va arc.rar
 
 
     x       Extract files with full path.
@@ -932,6 +927,24 @@
     -c-     Disable comments show.
 
 
+    -da     Delete archive after extraction
+
+            When used with "X" or "E" commands, removes an archive
+            if extraction completes without errors.
+            When extracting volumes, it removes the entire volume set
+            including REV recovery volumes if available.
+
+            In Windows version, if used with -dr switch, it places deleted
+            files to Recycle Bin instead of removing them permanently.
+
+            Example:
+
+            rar x -da -dr draft.rar dest\
+
+            extract draft.rar contents to 'dest' directory and move draft.rar
+            to Recycle Bin afterwards.
+    
+    
     -df     Delete files after archiving
 
             Move files to archive. This switch in combination with
@@ -973,15 +986,22 @@
             and more complicated data addressing.
 
 
-    -ed     Do not add empty directories
+    -ed[1]  Exclude directories [empty only]
 
-            This switch indicates that directory records are not to be
-            stored in the created archive. When extracting such archives,
-            RAR creates non-empty directories based on paths of files
-            contained in them. Information about empty directories is
-            lost. All attributes of non-empty directories except a name
-            (access rights, streams, etc.) will be lost as well, so use
+            Switch -ed excludes directory records from processing.
+
+            If used when archiving, it indicates that directory records
+            are not to be stored in the created archive. When extracting
+            such archives, RAR creates non-empty directories based on paths
+            of files contained in them. Information about empty directories
+            is lost. All properties of non-empty directories except a name
+            (timestamps, access rights, etc.) will be lost too, so use
             this switch only if you do not need to preserve such information.
+
+            Unlike -ed, switch -ed1 omits only those directories,
+            which do not contain any files. Directories with files inside
+            are included into archive and their properties are preserved.
+            Switch -ed1 is applicable only when archiving.
 
             If -ed is used with 'm' command or -df switch, RAR will not
             remove empty directories.
@@ -1072,7 +1092,7 @@
 
             rar a -ep4texts\books archive c:\texts\books\technical
 
-            removes "text\books" from archived names, so they start
+            removes "texts\books" from archived names, so they start
             from 'technical'. Since comparison is performed with names,
             as they are stored in archive, we can't use -ep4c:\texts\books.
 
@@ -1315,6 +1335,52 @@
             after extraction. The switch -kb specifies that files
             with checksum errors should not be deleted.
 
+
+    -lim<d|m|t><size>
+            Limit resource usage.
+
+            This switch has the following syntax:
+
+            -lim<mode><size>[units]
+
+            where <mode> is the single character field defining
+            the resource type.
+
+            Possible <mode> values are:
+
+              D       - limit disk write size;
+              M       - limit memory usage;
+              T       - limit run time;
+
+            By default, disk write and memory limits are specified in bytes.
+            It is allowed to add a unit type character after size value.
+            Unit type can be 'b' or 'B' for bytes, 'k' for kilobytes,
+            'K' for thousands of bytes, 'm' for megabytes, 'M' for millions
+            of bytes, 'g' for gigabytes, 'G' for billions of bytes,
+            't' for terabytes, 'T' for trillions of bytes.
+
+            Run time is set in seconds. It does not support a unit character.
+
+            If limit exceeds the specified value, RAR issues an error
+            and aborts with exit code 15.
+            
+            These switches set only approximate limits. Disk write
+            is measured for extracted files and can ignore other writes.
+            Memory usage currently limits only RAR compression dictionary
+            allocated by archive extraction command. Time checks are
+            performed when reading and writing archive data and headers
+            and there might be data processing between these checks.
+            So the actual run time can be somewhat larger than specified.
+
+            Run time limit can't interrupt user prompts. Use switch -y to
+            suppress prompts for unattended execution if necessary.
+
+            Example:
+
+            RAR x -limd10g -limt100 -y inbound.rar unpacked\
+
+            limit disk write to 10 GB and extraction time to 100 seconds.
+            
 
     -log[fmt][=name]
             Write names to log file.
@@ -2664,6 +2730,8 @@
     11     Wrong password.
     12     Read error.
     13     Bad archive.
+    14     File delete error.
+    15     User defined limit exceeded.
    255     User stopped the process.
 
 
